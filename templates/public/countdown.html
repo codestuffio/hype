@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Countdown</title>
+		<style>
+			:root {
+				--accent: #7c5cff;
+				--bg: rgba(18, 14, 34, 0.82);
+				--text: #f3f1ff;
+				--muted: #a79fd0;
+			}
+			body {
+				margin: 0;
+				padding: 14px;
+				font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+				background: var(--bg);
+				color: var(--text);
+				min-height: 100vh;
+				text-align: center;
+			}
+			.title {
+				font-size: 13px;
+				letter-spacing: 0.14em;
+				text-transform: uppercase;
+				color: var(--accent);
+				font-weight: 700;
+				margin-bottom: 12px;
+			}
+			.clock {
+				font-size: 58px;
+				font-weight: 800;
+				font-variant-numeric: tabular-nums;
+				letter-spacing: 0.02em;
+				line-height: 1;
+			}
+			.label {
+				color: var(--muted);
+				font-size: 14px;
+				margin-top: 8px;
+			}
+			.done .clock {
+				color: var(--accent);
+			}
+		</style>
+	</head>
+	<body>
+		<div class="title" id="title">Countdown</div>
+		<div class="clock" id="clock">--:--:--</div>
+		<div class="label" id="label"></div>
+		<script>
+			const DEFAULTS = {
+				title: "Countdown",
+				label: "starts in",
+				/** Seconds remaining. Negative means elapsed (stopwatch mode). */
+				seconds: 60,
+				/** When false, the clock counts up from zero. */
+				countdown: true,
+			};
+
+			let props = Object.assign({}, DEFAULTS);
+			let timer = null;
+
+			function format(total) {
+				const abs = Math.abs(Math.floor(total));
+				const h = Math.floor(abs / 3600);
+				const m = Math.floor((abs % 3600) / 60);
+				const s = abs % 60;
+				const pad = (n) => String(n).padStart(2, "0");
+				return h > 0 ? h + ":" + pad(m) + ":" + pad(s) : pad(m) + ":" + pad(s);
+			}
+
+			function tick() {
+				const el = document.getElementById("clock");
+				const remaining = Number(props.seconds) || 0;
+				if (props.countdown) {
+					const left = remaining - (Date.now() - startedAt) / 1000;
+					el.textContent = format(left);
+					document.body.classList.toggle("done", left <= 0);
+				} else {
+					el.textContent = format((Date.now() - startedAt) / 1000);
+				}
+			}
+
+			let startedAt = Date.now();
+
+			function render() {
+				const theme = window.HYPE_THEME || {};
+				if (theme.accent) document.documentElement.style.setProperty("--accent", theme.accent);
+				if (theme.text) document.documentElement.style.setProperty("--text", theme.text);
+				if (theme.background) document.documentElement.style.setProperty("--bg", theme.background);
+
+				document.getElementById("title").textContent = props.title || "Countdown";
+				document.getElementById("label").textContent = props.label || "";
+				startedAt = Date.now();
+				if (!timer) timer = setInterval(tick, 200);
+				tick();
+			}
+
+			window.HYPE_WIDGET = {
+				get props() {
+					return props;
+				},
+				setProps(next) {
+					props = Object.assign({}, props, next);
+					render();
+				},
+			};
+
+			render();
+		</script>
+	</body>
+</html>

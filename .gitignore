@@ -1,0 +1,31 @@
+node_modules/
+.pnpm-store/
+dist/
+build/
+.output/
+coverage/
+
+# Secrets — never commit these.
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Twitch / OpenAI credentials.
+credentials.json
+secrets/
+
+# Generated build artefacts.
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Local scratch.
+scratch/
+artifacts/
+*.local.json
+.vite/
+.tanstack/

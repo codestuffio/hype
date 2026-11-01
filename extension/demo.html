@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>HYPE — demo</title>
+		<style>
+			:root {
+				--accent: #7c5cff;
+				--bg: #12101f;
+				--card: rgba(255, 255, 255, 0.07);
+				--text: #f3f1ff;
+				--muted: #a79fd0;
+				--border: rgba(255, 255, 255, 0.12);
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				background: var(--bg);
+				color: var(--text);
+				font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+				font-size: 14px;
+			}
+			header {
+				padding: 14px 18px;
+				border-bottom: 1px solid var(--border);
+				display: flex;
+				align-items: center;
+				gap: 12px;
+			}
+			.logo {
+				font-weight: 800;
+				letter-spacing: 0.16em;
+				color: var(--accent);
+				font-size: 13px;
+			}
+			.tagline {
+				color: var(--muted);
+				font-size: 13px;
+			}
+			.status {
+				margin-left: auto;
+				display: flex;
+				align-items: center;
+				gap: 7px;
+				font-size: 13px;
+				color: var(--muted);
+			}
+			.dot {
+				width: 8px;
+				height: 8px;
+				border-radius: 50%;
+				background: var(--muted);
+			}
+			.dot.live {
+				background: #4ade80;
+				box-shadow: 0 0 8px #4ade80;
+			}
+			main {
+				display: grid;
+				grid-template-columns: 330px 1fr 380px;
+				gap: 14px;
+				padding: 14px;
+				align-items: start;
+			}
+			.card {
+				background: var(--card);
+				border: 1px solid var(--border);
+				border-radius: 12px;
+				padding: 13px;
+			}
+			.label {
+				font-size: 11px;
+				letter-spacing: 0.12em;
+				text-transform: uppercase;
+				color: var(--muted);
+				font-weight: 700;
+				margin-bottom: 8px;
+			}
+			.chat {
+				height: 460px;
+				overflow-y: auto;
+				display: flex;
+				flex-direction: column;
+				gap: 7px;
+				padding-right: 4px;
+			}
+			.msg {
+				line-height: 1.45;
+			}
+			.msg .who {
+				font-weight: 700;
+				color: var(--accent);
+				margin-right: 6px;
+			}
+			.msg .body {
+				color: var(--text);
+			}
+			.msg.bot .who {
+				color: #4ade80;
+			}
+			.msg.sys {
+				color: var(--muted);
+				font-size: 12px;
+				font-style: italic;
+			}
+			.msg.code {
+				white-space: pre-wrap;
+				font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+				font-size: 11px;
+				background: rgba(0, 0, 0, 0.35);
+				border-radius: 7px;
+				padding: 8px;
+				color: var(--muted);
+				max-height: 160px;
+				overflow: hidden;
+			}
+			.row {
+				display: flex;
+				gap: 8px;
+				margin-bottom: 8px;
+			}
+			input[type="text"] {
+				flex: 1;
+				padding: 9px 11px;
+				border-radius: 8px;
+				border: 1px solid var(--border);
+				background: rgba(0, 0, 0, 0.3);
+				color: var(--text);
+				font-family: inherit;
+				font-size: 14px;
+			}
+			input[type="text"]:focus {
+				outline: 2px solid var(--accent);
+				outline-offset: -1px;
+			}
+			button {
+				padding: 9px 14px;
+				border-radius: 8px;
+				border: 0;
+				background: var(--accent);
+				color: #fff;
+				font-weight: 700;
+				font-family: inherit;
+				cursor: pointer;
+			}
+			button:hover {
+				filter: brightness(1.1);
+			}
+			/* The mock stream area. */
+			.stage {
+				position: relative;
+				aspect-ratio: 16 / 9;
+				background: linear-gradient(160deg, #1d1836, #0e0b1a);
+				border: 1px solid var(--border);
+				border-radius: 12px;
+				overflow: hidden;
+			}
+			.stage .streamer {
+				position: absolute;
+				inset: 0;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				color: rgba(255, 255, 255, 0.07);
+				font-size: 60px;
+				font-weight: 800;
+				letter-spacing: 0.1em;
+			}
+			#overlay-root {
+				position: absolute;
+				inset: 0;
+				pointer-events: none;
+			}
+			.buildlog {
+				height: 460px;
+				overflow-y: auto;
+				font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+				font-size: 11px;
+				line-height: 1.65;
+				color: var(--muted);
+				white-space: pre-wrap;
+				word-break: break-word;
+			}
+			.buildlog .ok {
+				color: #4ade80;
+			}
+			.buildlog .phase {
+				color: var(--accent);
+			}
+			.hint {
+				color: var(--muted);
+				font-size: 12px;
+				line-height: 1.55;
+				margin-top: 9px;
+			}
+			.hint code {
+				background: rgba(0, 0, 0, 0.35);
+				padding: 1px 5px;
+				border-radius: 4px;
+				color: var(--text);
+			}
+		</style>
+		<link rel="stylesheet" href="/overlay.css" />
+	</head>
+	<body>
+		<header>
+			<span class="logo">HYPE</span>
+			<span class="tagline">chat asks for a thing · Codex builds it live</span>
+			<span class="status"><span class="dot" id="dot"></span><span id="status">connecting…</span></span>
+		</header>
+
+		<main>
+			<section class="card">
+				<div class="label">Twitch chat</div>
+				<div class="chat" id="chat"></div>
+				<div class="row" style="margin-top: 10px">
+					<input type="text" id="chat-input" placeholder="!hype a live scoreboard" />
+					<button id="chat-send">Send</button>
+				</div>
+				<div class="hint">
+					Try <code>!hype a countdown timer</code> then <code>!vote</code> three times.
+				</div>
+			</section>
+
+			<section class="card" style="padding: 10px">
+				<div class="stage">
+					<div class="streamer">STREAM</div>
+					<!-- The real overlay markup, mounted inside the mock stream. -->
+					<div id="overlay-root">
+						<div id="root">
+							<div id="building">
+								<div class="phase"><span class="spinner"></span><span id="phase-label">Codex is building</span></div>
+								<div class="what" id="build-what"></div>
+								<div class="detail" id="build-detail"></div>
+								<div class="track"><i id="build-bar" style="width: 0%"></i></div>
+							</div>
+
+							<div id="queue">
+								<div class="headline">
+									<span id="headline-text">HYPE</span>
+									<span class="hint">!hype &lt;idea&gt; · !vote</span>
+								</div>
+								<div id="requests"></div>
+							</div>
+
+							<iframe id="widget-frame" sandbox="allow-scripts" title="HYPE widget"></iframe>
+
+							<div id="toast"></div>
+						</div>
+					</div>
+				</div>
+				<div class="hint" style="padding: 4px 4px 0">
+					The overlay on the left is the real overlay extension, running in a mock stream.
+				</div>
+			</section>
+
+			<section class="card">
+				<div class="label">Codex build log</div>
+				<div class="buildlog" id="buildlog">waiting for a request…</div>
+			</section>
+		</main>
+
+		<script src="/shared.js"></script>
+		<script src="/overlay.js"></script>
+		<script src="/demo.js"></script>
+	</body>
+</html>

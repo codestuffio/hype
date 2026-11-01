@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Dice &amp; Randomizer</title>
+		<style>
+			:root {
+				--accent: #7c5cff;
+				--bg: rgba(18, 14, 34, 0.82);
+				--text: #f3f1ff;
+				--muted: #a79fd0;
+			}
+			body {
+				margin: 0;
+				padding: 14px;
+				font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+				background: var(--bg);
+				color: var(--text);
+				min-height: 100vh;
+				text-align: center;
+			}
+			.title {
+				font-size: 13px;
+				letter-spacing: 0.14em;
+				text-transform: uppercase;
+				color: var(--accent);
+				font-weight: 700;
+				margin-bottom: 10px;
+			}
+			.result {
+				font-size: 56px;
+				font-weight: 800;
+				line-height: 1.05;
+				min-height: 64px;
+				word-break: break-word;
+			}
+			.result.rolling {
+				color: var(--muted);
+				font-size: 30px;
+				padding-top: 12px;
+			}
+			.sub {
+				color: var(--muted);
+				font-size: 14px;
+				margin-top: 4px;
+			}
+			.chips {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 6px;
+				justify-content: center;
+				margin-top: 14px;
+			}
+			.chip {
+				padding: 5px 10px;
+				border-radius: 999px;
+				background: rgba(255, 255, 255, 0.08);
+				font-size: 13px;
+				font-weight: 600;
+			}
+			.chip.active {
+				background: var(--accent);
+				color: #fff;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="title" id="title">Randomizer</div>
+		<div class="result" id="result">—</div>
+		<div class="sub" id="sub"></div>
+		<div class="chips" id="chips"></div>
+		<script>
+			const DEFAULTS = {
+				title: "Randomizer",
+				/** "dice" rolls an NdM; "choice" picks from `choices`. */
+				mode: "dice",
+				sides: 20,
+				count: 1,
+				choices: ["Option A", "Option B", "Option C"],
+				label: "roll",
+			};
+
+			let props = Object.assign({}, DEFAULTS);
+
+			function rollDice() {
+				const sides = Math.max(2, Number(props.sides) || 20);
+				const count = Math.max(1, Number(props.count) || 1);
+				const rolls = [];
+				let total = 0;
+				for (let i = 0; i < count; i++) {
+					const value = 1 + Math.floor(Math.random() * sides);
+					rolls.push(value);
+					total += value;
+				}
+				return { rolls, total };
+			}
+
+			function rollChoice() {
+				const choices = props.choices || [];
+				if (!choices.length) return { rolls: [], total: 0 };
+				const index = Math.floor(Math.random() * choices.length);
+				return { rolls: [choices[index]], total: choices[index] };
+			}
+
+			function render() {
+				const theme = window.HYPE_THEME || {};
+				if (theme.accent) document.documentElement.style.setProperty("--accent", theme.accent);
+				if (theme.text) document.documentElement.style.setProperty("--text", theme.text);
+				if (theme.background) document.documentElement.style.setProperty("--bg", theme.background);
+
+				document.getElementById("title").textContent = props.title || "Randomizer";
+				document.getElementById("sub").textContent = props.subtitle || "";
+
+				const chips = document.getElementById("chips");
+				if (props.mode === "choice") {
+					chips.innerHTML = "";
+					for (const choice of props.choices || []) {
+						const chip = document.createElement("div");
+						chip.className = "chip";
+						chip.textContent = choice;
+						chips.appendChild(chip);
+					}
+				} else {
+					chips.innerHTML = "";
+					const chip = document.createElement("div");
+					chip.className = "chip active";
+					chip.textContent = "d" + (props.sides || 20) + " × " + (props.count || 1);
+					chips.appendChild(chip);
+				}
+			}
+
+			function roll() {
+				const el = document.getElementById("result");
+				el.classList.add("rolling");
+				el.textContent = "rolling…";
+				const steps = 12;
+				let step = 0;
+				const timer = setInterval(() => {
+					step++;
+					if (step >= steps) {
+						clearInterval(timer);
+						el.classList.remove("rolling");
+						const outcome = props.mode === "choice" ? rollChoice() : rollDice();
+						el.textContent = outcome.rolls.join(" + ");
+					} else {
+						const preview = props.mode === "choice" ? rollChoice() : rollDice();
+						el.textContent = preview.rolls.join(" + ");
+					}
+				}, 70);
+			}
+
+			window.HYPE_WIDGET = {
+				get props() {
+					return props;
+				},
+				setProps(next) {
+					props = Object.assign({}, props, next);
+					render();
+				},
+				roll,
+			};
+
+			render();
+		</script>
+	</body>
+</html>

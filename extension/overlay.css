@@ -1,0 +1,217 @@
+/**
+ * HYPE overlay styles.
+ *
+ * Shared by overlay.html and the local demo page so the overlay looks
+ * identical in both. The overlay rules are scoped under #root so they do not
+ * leak into the demo page's own chrome.
+ */
+
+#root {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* The live widget sits in a sandboxed iframe. */
+#root #widget-frame {
+	position: absolute;
+	right: 18px;
+	bottom: 18px;
+	width: 360px;
+	height: 400px;
+	border: 0;
+	border-radius: 14px;
+	background: var(--bg);
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+	display: none;
+}
+#root #widget-frame.live {
+	display: block;
+}
+
+/* The request queue. */
+#root #queue {
+	position: absolute;
+	left: 18px;
+	bottom: 18px;
+	width: 320px;
+	max-height: 62vh;
+	overflow: hidden;
+	background: var(--bg);
+	border-radius: 14px;
+	padding: 12px;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+	display: none;
+}
+#root #queue.show {
+	display: block;
+}
+#root .headline {
+	font-size: 12px;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--accent);
+	font-weight: 800;
+	margin-bottom: 8px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+#root .headline .hint {
+	color: var(--muted);
+	letter-spacing: 0.02em;
+	text-transform: none;
+	font-weight: 600;
+	font-size: 11px;
+}
+#root .req {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 8px;
+	border-radius: 8px;
+	background: rgba(255, 255, 255, 0.06);
+	margin-bottom: 5px;
+	animation: hypeSlideIn 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes hypeSlideIn {
+	from {
+		opacity: 0;
+		transform: translateX(-10px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+#root .req .id {
+	font-size: 11px;
+	font-weight: 800;
+	color: #fff;
+	background: var(--accent);
+	border-radius: 5px;
+	padding: 2px 6px;
+	min-width: 26px;
+	text-align: center;
+}
+#root .req .text {
+	flex: 1;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+#root .req .by {
+	color: var(--muted);
+	font-size: 11px;
+	max-width: 80px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+#root .req .votes {
+	font-size: 13px;
+	font-weight: 800;
+	color: var(--accent);
+	font-variant-numeric: tabular-nums;
+	min-width: 20px;
+	text-align: right;
+}
+
+/* The build-in-progress state. */
+#root #building {
+	position: absolute;
+	left: 50%;
+	top: 26px;
+	transform: translateX(-50%);
+	background: var(--bg);
+	border-radius: 12px;
+	padding: 11px 16px;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+	display: none;
+	min-width: 300px;
+	max-width: 460px;
+}
+#root #building.show {
+	display: block;
+}
+#root #building .phase {
+	font-size: 12px;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--accent);
+	font-weight: 800;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+#root #building .what {
+	font-size: 14px;
+	font-weight: 700;
+	margin-top: 4px;
+}
+#root #building .detail {
+	font-size: 11px;
+	color: var(--muted);
+	margin-top: 4px;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 420px;
+}
+#root .spinner {
+	width: 11px;
+	height: 11px;
+	border-radius: 50%;
+	border: 2px solid var(--accent);
+	border-top-color: transparent;
+	animation: hypeSpin 700ms linear infinite;
+}
+@keyframes hypeSpin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+#root .track {
+	height: 4px;
+	border-radius: 3px;
+	background: rgba(255, 255, 255, 0.12);
+	margin-top: 9px;
+	overflow: hidden;
+}
+#root .track > i {
+	display: block;
+	height: 100%;
+	background: var(--accent);
+	border-radius: 3px;
+	transition: width 400ms ease;
+}
+
+/* Toast for chat replies. Sits above the request queue so it never covers
+   the live widget on the other side of the overlay. */
+#root #toast {
+	position: absolute;
+	left: 18px;
+	bottom: 18px;
+	background: var(--bg);
+	border-radius: 10px;
+	padding: 8px 14px;
+	font-size: 13px;
+	font-weight: 600;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+	opacity: 0;
+	transition: opacity 260ms ease;
+	max-width: 280px;
+	pointer-events: none;
+}
+#root #toast.show {
+	opacity: 1;
+}
+/* When the queue is on screen, move the toast above it. */
+#root #queue.show ~ #toast {
+	bottom: auto;
+	top: 18px;
+}

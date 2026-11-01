@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Scoreboard</title>
+		<style>
+			:root {
+				--accent: #7c5cff;
+				--bg: rgba(18, 14, 34, 0.82);
+				--text: #f3f1ff;
+				--muted: #a79fd0;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				padding: 14px;
+				font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+				background: var(--bg);
+				color: var(--text);
+				min-height: 100vh;
+				box-sizing: border-box;
+			}
+			.title {
+				font-size: 13px;
+				letter-spacing: 0.14em;
+				text-transform: uppercase;
+				color: var(--accent);
+				font-weight: 700;
+				margin-bottom: 10px;
+			}
+			.row {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				padding: 8px 10px;
+				border-radius: 8px;
+				margin-bottom: 6px;
+				background: rgba(255, 255, 255, 0.06);
+				transition: transform 220ms ease;
+			}
+			.row.lead {
+				background: color-mix(in srgb, var(--accent) 30%, transparent);
+				transform: translateX(4px);
+			}
+			.rank {
+				width: 22px;
+				font-weight: 800;
+				color: var(--muted);
+				font-size: 13px;
+				text-align: center;
+			}
+			.name {
+				flex: 1;
+				font-weight: 600;
+				font-size: 16px;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+			.score {
+				font-variant-numeric: tabular-nums;
+				font-weight: 800;
+				font-size: 20px;
+				color: var(--accent);
+			}
+			.bar {
+				height: 4px;
+				border-radius: 3px;
+				background: rgba(255, 255, 255, 0.12);
+				margin: 0 10px 8px;
+				overflow: hidden;
+			}
+			.bar > i {
+				display: block;
+				height: 100%;
+				background: var(--accent);
+				border-radius: 3px;
+				transition: width 400ms ease;
+			}
+			.empty {
+				color: var(--muted);
+				font-size: 14px;
+				padding: 16px 2px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="title" id="title">Scoreboard</div>
+		<div id="board"></div>
+		<script>
+			const DEFAULTS = {
+				title: "Scoreboard",
+				teams: [
+					{ name: "Player 1", score: 0 },
+					{ name: "Player 2", score: 0 },
+				],
+			};
+
+			let props = Object.assign({}, DEFAULTS);
+
+			function render() {
+				const theme = window.HYPE_THEME || {};
+				if (theme.accent) document.documentElement.style.setProperty("--accent", theme.accent);
+				if (theme.text) document.documentElement.style.setProperty("--text", theme.text);
+				if (theme.background) document.documentElement.style.setProperty("--bg", theme.background);
+
+				document.getElementById("title").textContent = props.title || "Scoreboard";
+				const board = document.getElementById("board");
+				const teams = (props.teams || []).slice().sort((a, b) => b.score - a.score);
+
+				if (!teams.length) {
+					board.innerHTML = '<div class="empty">Waiting for teams…</div>';
+					return;
+				}
+
+				const max = Math.max(...teams.map((t) => t.score), 1);
+				board.innerHTML = teams
+					.map((team, index) => {
+						const pct = Math.round((team.score / max) * 100);
+						return (
+							'<div class="row' +
+							(index === 0 ? " lead" : "") +
+							'">' +
+							'<div class="rank">' +
+							(index + 1) +
+							"</div>" +
+							'<div class="name"></div>' +
+							'<div class="score"></div>' +
+							"</div>" +
+							'<div class="bar"><i style="width:' +
+							pct +
+							'%"></i></div>'
+						);
+					})
+					.join("");
+
+				// Set text via textContent so names can never inject markup.
+				board.querySelectorAll(".row").forEach((row, index) => {
+					const team = teams[index];
+					row.querySelector(".name").textContent = team.name;
+					row.querySelector(".score").textContent = team.score;
+				});
+			}
+
+			window.HYPE_WIDGET = {
+				get props() {
+					return props;
+				},
+				setProps(next) {
+					props = Object.assign({}, props, next);
+					render();
+				},
+			};
+
+			render();
+		</script>
+	</body>
+</html>

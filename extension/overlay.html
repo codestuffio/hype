@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>HYPE Overlay</title>
+		<style>
+			:root {
+				--accent: #7c5cff;
+				--bg: rgba(18, 14, 34, 0.82);
+				--text: #f3f1ff;
+				--muted: #a79fd0;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			html,
+			body {
+				margin: 0;
+				padding: 0;
+				background: transparent;
+				overflow: hidden;
+				font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+				color: var(--text);
+			}
+		</style>
+		<link rel="stylesheet" href="/overlay.css" />
+	</head>
+	<body>
+		<div id="root">
+			<div id="building">
+				<div class="phase"><span class="spinner"></span><span id="phase-label">Codex is building</span></div>
+				<div class="what" id="build-what"></div>
+				<div class="detail" id="build-detail"></div>
+				<div class="track"><i id="build-bar" style="width: 0%"></i></div>
+			</div>
+
+			<div id="queue">
+				<div class="headline">
+					<span id="headline-text">HYPE</span>
+					<span class="hint">!hype &lt;idea&gt; · !vote</span>
+				</div>
+				<div id="requests"></div>
+			</div>
+
+			<iframe id="widget-frame" sandbox="allow-scripts" title="HYPE widget"></iframe>
+
+			<div id="toast"></div>
+		</div>
+
+		<script src="https://extension-files.twitch.tv/helper/v1/twitch-ext.min.js"></script>
+		<script src="/shared.js"></script>
+		<script src="/overlay.js"></script>
+	</body>
+</html>

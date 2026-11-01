@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>HYPE Panel</title>
+		<style>
+			:root {
+				--accent: #7c5cff;
+				--bg: #201c2b;
+				--card: rgba(255, 255, 255, 0.07);
+				--text: #e5e3e8;
+				--muted: #a79fd0;
+				--border: rgba(255, 255, 255, 0.12);
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				padding: 12px;
+				font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+				background: var(--bg);
+				color: var(--text);
+				font-size: 14px;
+			}
+			.section {
+				margin-bottom: 16px;
+			}
+			.label {
+				font-size: 11px;
+				letter-spacing: 0.12em;
+				text-transform: uppercase;
+				color: var(--muted);
+				font-weight: 700;
+				margin-bottom: 6px;
+			}
+			.row {
+				display: flex;
+				gap: 8px;
+				align-items: center;
+				margin-bottom: 8px;
+			}
+			input[type="text"] {
+				flex: 1;
+				padding: 8px 10px;
+				border-radius: 8px;
+				border: 1px solid var(--border);
+				background: rgba(0, 0, 0, 0.25);
+				color: var(--text);
+				font-size: 14px;
+				font-family: inherit;
+			}
+			input[type="text"]:focus {
+				outline: 2px solid var(--accent);
+				outline-offset: -1px;
+			}
+			button {
+				padding: 8px 14px;
+				border-radius: 8px;
+				border: 0;
+				background: var(--accent);
+				color: #fff;
+				font-weight: 700;
+				font-size: 14px;
+				font-family: inherit;
+				cursor: pointer;
+			}
+			button:hover {
+				filter: brightness(1.1);
+			}
+			button.secondary {
+				background: var(--card);
+				border: 1px solid var(--border);
+			}
+			button.toggle {
+				background: var(--card);
+				border: 1px solid var(--border);
+				color: var(--muted);
+			}
+			button.toggle.on {
+				background: var(--accent);
+				border-color: var(--accent);
+				color: #fff;
+			}
+			.status {
+				display: flex;
+				align-items: center;
+				gap: 7px;
+				font-size: 13px;
+				margin-bottom: 10px;
+			}
+			.dot {
+				width: 8px;
+				height: 8px;
+				border-radius: 50%;
+				background: var(--muted);
+			}
+			.dot.live {
+				background: #4ade80;
+				box-shadow: 0 0 8px #4ade80;
+			}
+			.req {
+				display: flex;
+				align-items: center;
+				gap: 7px;
+				padding: 7px 9px;
+				background: var(--card);
+				border-radius: 8px;
+				margin-bottom: 5px;
+				font-size: 13px;
+			}
+			.req .text {
+				flex: 1;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+			.req .votes {
+				color: var(--accent);
+				font-weight: 800;
+			}
+			.req button {
+				padding: 3px 9px;
+				font-size: 12px;
+				background: var(--card);
+				border: 1px solid var(--border);
+				color: var(--text);
+			}
+			.log {
+				background: rgba(0, 0, 0, 0.3);
+				border-radius: 8px;
+				padding: 9px;
+				font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+				font-size: 11px;
+				line-height: 1.6;
+				color: var(--muted);
+				max-height: 190px;
+				overflow-y: auto;
+				white-space: pre-wrap;
+				word-break: break-word;
+			}
+			.swatches {
+				display: flex;
+				gap: 7px;
+			}
+			.swatch {
+				width: 30px;
+				height: 30px;
+				border-radius: 8px;
+				border: 2px solid transparent;
+				cursor: pointer;
+			}
+			.swatch.active {
+				border-color: #fff;
+			}
+			.hint {
+				color: var(--muted);
+				font-size: 12px;
+				line-height: 1.5;
+				margin-top: 6px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="section">
+			<div class="status"><span class="dot" id="dot"></span><span id="status-text">connecting…</span></div>
+
+			<div class="label">Open a request</div>
+			<div class="row">
+				<input type="text" id="request-text" placeholder="a live scoreboard for the race" />
+				<button id="submit">Send</button>
+			</div>
+			<div class="hint">
+				On stream, viewers type <strong>!hype &lt;idea&gt;</strong> in chat and
+				<strong>!vote</strong> to support a request.
+			</div>
+		</div>
+
+		<div class="section">
+			<div class="label">Build mode</div>
+			<div class="row">
+				<button class="toggle" id="toggle-enabled">Off</button>
+				<button class="secondary" id="clear">Clear widget</button>
+			</div>
+		</div>
+
+		<div class="section">
+			<div class="label">Accent</div>
+			<div class="swatches" id="swatches"></div>
+		</div>
+
+		<div class="section">
+			<div class="label">Open requests</div>
+			<div id="requests"></div>
+		</div>
+
+		<div class="section">
+			<div class="label">Build log</div>
+			<div class="log" id="log">waiting for a request…</div>
+		</div>
+
+		<script src="https://extension-files.twitch.tv/helper/v1/twitch-ext.min.js"></script>
+		<script src="/shared.js"></script>
+		<script src="/panel.js"></script>
+	</body>
+</html>

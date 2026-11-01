@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Tournament Bracket</title>
+		<style>
+			:root {
+				--accent: #7c5cff;
+				--bg: rgba(18, 14, 34, 0.82);
+				--text: #f3f1ff;
+				--muted: #a79fd0;
+			}
+			body {
+				margin: 0;
+				padding: 14px;
+				font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+				background: var(--bg);
+				color: var(--text);
+				min-height: 100vh;
+			}
+			.title {
+				font-size: 13px;
+				letter-spacing: 0.14em;
+				text-transform: uppercase;
+				color: var(--accent);
+				font-weight: 700;
+				margin-bottom: 10px;
+			}
+			.rounds {
+				display: flex;
+				gap: 14px;
+				overflow-x: auto;
+				padding-bottom: 6px;
+			}
+			.round {
+				display: flex;
+				flex-direction: column;
+				justify-content: space-around;
+				gap: 10px;
+				min-width: 128px;
+			}
+			.round-label {
+				font-size: 11px;
+				letter-spacing: 0.1em;
+				text-transform: uppercase;
+				color: var(--muted);
+				text-align: center;
+				margin-bottom: 2px;
+			}
+			.team {
+				padding: 7px 9px;
+				border-radius: 7px;
+				background: rgba(255, 255, 255, 0.06);
+				font-size: 13px;
+				font-weight: 600;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+			.team.winner {
+				background: color-mix(in srgb, var(--accent) 32%, transparent);
+				color: #fff;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="title" id="title">Tournament Bracket</div>
+		<div class="rounds" id="rounds"></div>
+		<script>
+			const DEFAULTS = {
+				title: "Tournament Bracket",
+				/** Array of rounds; each round is an array of team names. */
+				rounds: [
+					["Player 1", "Player 2", "Player 3", "Player 4"],
+					["TBD", "TBD"],
+					["TBD"],
+				],
+				/** Index of the winning team in each round. */
+				winners: [],
+			};
+
+			let props = Object.assign({}, DEFAULTS);
+
+			function render() {
+				const theme = window.HYPE_THEME || {};
+				if (theme.accent) document.documentElement.style.setProperty("--accent", theme.accent);
+				if (theme.text) document.documentElement.style.setProperty("--text", theme.text);
+				if (theme.background) document.documentElement.style.setProperty("--bg", theme.background);
+
+				document.getElementById("title").textContent = props.title || "Tournament Bracket";
+				const container = document.getElementById("rounds");
+				const rounds = props.rounds || [];
+				const winners = props.winners || [];
+
+				container.innerHTML = rounds
+					.map((round, roundIndex) => {
+						const label =
+							roundIndex === rounds.length - 1
+								? "Final"
+								: roundIndex === rounds.length - 2
+									? "Semi"
+									: "Round " + (roundIndex + 1);
+						const teams = (round || [])
+							.map((team, teamIndex) => {
+								const isWinner = winners[roundIndex] === teamIndex;
+								return '<div class="team' + (isWinner ? " winner" : "") + '"></div>';
+							})
+							.join("");
+						return (
+							'<div class="round"><div class="round-label">' +
+							label +
+							"</div>" +
+							teams +
+							"</div>"
+						);
+					})
+					.join("");
+
+				container.querySelectorAll(".round").forEach((roundEl, roundIndex) => {
+					const round = rounds[roundIndex] || [];
+					roundEl.querySelectorAll(".team").forEach((teamEl, teamIndex) => {
+						teamEl.textContent = round[teamIndex] ?? "TBD";
+					});
+				});
+			}
+
+			window.HYPE_WIDGET = {
+				get props() {
+					return props;
+				},
+				setProps(next) {
+					props = Object.assign({}, props, next);
+					render();
+				},
+			};
+
+			render();
+		</script>
+	</body>
+</html>

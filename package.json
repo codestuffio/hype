@@ -1,0 +1,27 @@
+{
+	"name": "hype",
+	"private": true,
+	"version": "0.1.0",
+	"description": "HYPE — chat asks for a thing, Codex builds it live on stream",
+	"type": "module",
+	"license": "MIT",
+	"packageManager": "pnpm@11.7.0",
+	"scripts": {
+		"dev": "pnpm --filter @hype/server dev",
+		"dev:demo": "pnpm --filter @hype/server dev:demo",
+		"build": "pnpm --filter @hype/server build && pnpm --filter @hype/templates build",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"typecheck": "tsc --noEmit -p tsconfig.json",
+		"check": "biome check",
+		"check:fix": "biome check --write",
+		"codex:probe": "node --experimental-strip-types scripts/codex-probe.ts"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.2.4",
+		"@types/node": "22.19.19",
+		"playwright": "^1.64.1",
+		"typescript": "5.9.3",
+		"vitest": "3.2.6"
+	}
+}

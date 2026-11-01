@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Wheel of Names</title>
+		<style>
+			:root {
+				--accent: #7c5cff;
+				--bg: rgba(18, 14, 34, 0.82);
+				--text: #f3f1ff;
+				--muted: #a79fd0;
+			}
+			body {
+				margin: 0;
+				padding: 14px;
+				font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+				background: var(--bg);
+				color: var(--text);
+				min-height: 100vh;
+				text-align: center;
+			}
+			.title {
+				font-size: 13px;
+				letter-spacing: 0.14em;
+				text-transform: uppercase;
+				color: var(--accent);
+				font-weight: 700;
+				margin-bottom: 8px;
+			}
+			.wheel-wrap {
+				position: relative;
+				width: 190px;
+				height: 190px;
+				margin: 6px auto 10px;
+			}
+			.wheel {
+				width: 190px;
+				height: 190px;
+				border-radius: 50%;
+				border: 4px solid var(--accent);
+					transition: transform 3.2s cubic-bezier(0.15, 0.9, 0.2, 1);
+				position: relative;
+			}
+			.pointer {
+				position: absolute;
+				top: -6px;
+				left: 50%;
+				transform: translateX(-50%);
+				width: 0;
+				height: 0;
+				border-left: 11px solid transparent;
+				border-right: 11px solid transparent;
+				border-top: 20px solid var(--text);
+				z-index: 2;
+			}
+			.winner {
+				font-size: 24px;
+				font-weight: 800;
+				color: var(--accent);
+				min-height: 30px;
+				margin-top: 4px;
+				word-break: break-word;
+			}
+			.list {
+				margin-top: 10px;
+				display: flex;
+				flex-wrap: wrap;
+				gap: 5px;
+				justify-content: center;
+			}
+			.chip {
+				padding: 4px 9px;
+				border-radius: 999px;
+				background: rgba(255, 255, 255, 0.08);
+				font-size: 12px;
+				font-weight: 600;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="title" id="title">Wheel of Names</div>
+		<div class="wheel-wrap">
+			<div class="pointer"></div>
+			<div class="wheel" id="wheel"></div>
+		</div>
+		<div class="winner" id="winner"></div>
+		<div class="list" id="list"></div>
+		<script>
+			const DEFAULTS = {
+				title: "Wheel of Names",
+				names: ["Alice", "Bob", "Carol"],
+			};
+
+			const SEGMENT_COLORS = ["#7c5cff", "#ff6b9d", "#4ecdc4", "#ffd93d", "#ff8f5e", "#a0e7e5"];
+
+			let props = Object.assign({}, DEFAULTS);
+			let rotation = 0;
+
+			function render() {
+				const theme = window.HYPE_THEME || {};
+				if (theme.accent) document.documentElement.style.setProperty("--accent", theme.accent);
+				if (theme.text) document.documentElement.style.setProperty("--text", theme.text);
+				if (theme.background) document.documentElement.style.setProperty("--bg", theme.background);
+
+				document.getElementById("title").textContent = props.title || "Wheel of Names";
+				const names = props.names || [];
+				const wheel = document.getElementById("wheel");
+
+				if (!names.length) {
+					wheel.style.background = "rgba(255,255,255,0.08)";
+					document.getElementById("list").innerHTML = "";
+					return;
+				}
+
+				const stops = names
+					.map((name, index) => {
+						const color = SEGMENT_COLORS[index % SEGMENT_COLORS.length];
+						const start = (index / names.length) * 360;
+						const end = ((index + 1) / names.length) * 360;
+						return color + " " + start + "deg " + end + "deg";
+					})
+					.join(", ");
+				wheel.style.background = "conic-gradient(" + stops + ")";
+
+				const list = document.getElementById("list");
+				list.innerHTML = "";
+				for (const name of names) {
+					const chip = document.createElement("div");
+					chip.className = "chip";
+					chip.textContent = name;
+					list.appendChild(chip);
+				}
+			}
+
+			function spin() {
+				const names = props.names || [];
+				if (!names.length) return;
+				const index = Math.floor(Math.random() * names.length);
+				// Pointer is at the top (0deg). Rotate so the chosen segment lands there.
+				const segment = 360 / names.length;
+				const target = 360 * 5 + (360 - (index * segment + segment / 2));
+				rotation += target - (rotation % 360);
+				document.getElementById("wheel").style.transform = "rotate(" + rotation + "deg)";
+				document.getElementById("winner").textContent = names[index];
+			}
+
+			window.HYPE_WIDGET = {
+				get props() {
+					return props;
+				},
+				setProps(next) {
+					props = Object.assign({}, props, next);
+					render();
+				},
+				spin,
+			};
+
+			render();
+		</script>
+	</body>
+</html>

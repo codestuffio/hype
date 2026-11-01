@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Chat Mood Meter</title>
+		<style>
+			:root {
+				--accent: #7c5cff;
+				--bg: rgba(18, 14, 34, 0.82);
+				--text: #f3f1ff;
+				--muted: #a79fd0;
+			}
+			body {
+				margin: 0;
+				padding: 14px;
+				font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+				background: var(--bg);
+				color: var(--text);
+				min-height: 100vh;
+			}
+			.title {
+				font-size: 13px;
+				letter-spacing: 0.14em;
+				text-transform: uppercase;
+				color: var(--accent);
+				font-weight: 700;
+				margin-bottom: 10px;
+			}
+			.gauge {
+				position: relative;
+				height: 16px;
+				border-radius: 8px;
+				background: linear-gradient(90deg, #3b82f6, #7c5cff, #ff6b9d);
+				overflow: hidden;
+				margin-bottom: 8px;
+			}
+			.needle {
+				position: absolute;
+				top: -4px;
+				width: 4px;
+				height: 24px;
+				background: #fff;
+				border-radius: 2px;
+				transition: left 500ms cubic-bezier(0.22, 1, 0.36, 1);
+				box-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+			}
+			.readout {
+				display: flex;
+				justify-content: space-between;
+				align-items: baseline;
+			}
+			.mood {
+				font-size: 26px;
+				font-weight: 800;
+				color: var(--accent);
+			}
+			.stats {
+				color: var(--muted);
+				font-size: 13px;
+				font-variant-numeric: tabular-nums;
+			}
+			.scale {
+				display: flex;
+				justify-content: space-between;
+				color: var(--muted);
+				font-size: 11px;
+				margin-top: 4px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="title" id="title">Chat Mood</div>
+		<div class="gauge"><div class="needle" id="needle"></div></div>
+		<div class="readout">
+			<div class="mood" id="mood">—</div>
+			<div class="stats" id="stats"></div>
+		</div>
+		<div class="scale"><span>calm</span><span>hyped</span></div>
+		<script>
+			const DEFAULTS = {
+				title: "Chat Mood",
+				/** 0..1 */
+				energy: 0.5,
+				messages: 0,
+				label: "waiting for chat",
+			};
+
+			let props = Object.assign({}, DEFAULTS);
+
+			function describe(value) {
+				if (value >= 0.85) return "HYPED";
+				if (value >= 0.6) return "excited";
+				if (value >= 0.4) return "flowing";
+				if (value >= 0.2) return "chill";
+				return "quiet";
+			}
+
+			function render() {
+				const theme = window.HYPE_THEME || {};
+				if (theme.accent) document.documentElement.style.setProperty("--accent", theme.accent);
+				if (theme.text) document.documentElement.style.setProperty("--text", theme.text);
+				if (theme.background) document.documentElement.style.setProperty("--bg", theme.background);
+
+				document.getElementById("title").textContent = props.title || "Chat Mood";
+				const energy = Math.max(0, Math.min(1, Number(props.energy) || 0));
+				document.getElementById("needle").style.left = "calc(" + energy * 100 + "% - 2px)";
+				document.getElementById("mood").textContent = describe(energy);
+				document.getElementById("stats").textContent =
+					(props.messages || 0) + " msgs" + (props.label ? " · " + props.label : "");
+			}
+
+			window.HYPE_WIDGET = {
+				get props() {
+					return props;
+				},
+				setProps(next) {
+					props = Object.assign({}, props, next);
+					render();
+				},
+			};
+
+			render();
+		</script>
+	</body>
+</html>

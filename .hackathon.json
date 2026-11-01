@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "project_id": "f4b410d6-7311-4a04-8ecc-0940da084936",
+  "name": "HYPE",
+  "repository_url": null,
+  "build_stage": "idea",
+  "tags": [
+    "Twitch",
+    "OpenAI Codex",
+    "Twitch Extension",
+    "EventSub",
+    "Chat",
+    "Live Overlay",
+    "Agentic",
+    "Codegen"
+  ],
+  "hackathons": [
+    {
+      "key": "devpost:twitchcon-codex",
+      "platform": "devpost",
+      "id": null,
+      "url": "https://twitchcon-codex.devpost.com/",
+      "title": "Codex x TwitchCon Hackathon",
+      "status": "planned",
+      "work_for_event": "Committed 2026-10-31: HYPE — a Twitch overlay where chat requests a widget, viewers vote, and Codex writes the widget live on stream and hot-reloads it into the overlay. Codex is a runtime component (codex exec --json), not just the build tool; per-build thread_id UUID doubles as the required Codex session ID. Verified 2026-10-31: codex exec runs non-interactively, writes files under -s workspace-write, and emits thread.started/thread.started+item.* JSONL events. Deadline 2026-11-02 14:00 PT. Next: scaffold repo, get Twitch dev app, template library v1, build service, then record the 3-min video by T+32h and submit early.",
+      "deadline": "2026-11-02T14:00:00-08:00",
+      "eligibility": "allowed",
+      "devpost_project_id": null,
+      "devpost_project_url": null,
+      "submitted_at": null,
+      "submitted_commit": null,
+      "verification": null,
+      "eligibility_notes": "18+ or age of majority; individuals only (no companies/orgs); excluded countries include Brazil, Quebec, Russia, Crimea, Cuba, Iran, North Korea; not OpenAI/Twitch/Amazon/Admin employees or judges. Project must be newly created during submission period (2026-10-23 to 2026-11-02).",
+      "rules_url": "https://twitchcon-codex.devpost.com/rules",
+      "tags": [
+        "Twitch",
+        "OpenAI Codex",
+        "Extension",
+        "Chat",
+        "EventSub",
+        "Streaming",
+        "AI"
+      ]
+    }
+  ]
+}

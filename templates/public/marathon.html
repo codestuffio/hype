@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Marathon Tracker</title>
+		<style>
+			:root {
+				--accent: #7c5cff;
+				--bg: rgba(18, 14, 34, 0.82);
+				--text: #f3f1ff;
+				--muted: #a79fd0;
+			}
+			body {
+				margin: 0;
+				padding: 14px;
+				font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+				background: var(--bg);
+				color: var(--text);
+				min-height: 100vh;
+			}
+			.title {
+				font-size: 13px;
+				letter-spacing: 0.14em;
+				text-transform: uppercase;
+				color: var(--accent);
+				font-weight: 700;
+				margin-bottom: 10px;
+			}
+			.clock {
+				font-size: 44px;
+				font-weight: 800;
+				font-variant-numeric: tabular-nums;
+				line-height: 1.05;
+			}
+			.stats {
+				display: flex;
+				gap: 16px;
+				margin-top: 10px;
+			}
+			.stat .k {
+				color: var(--muted);
+				font-size: 11px;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+			}
+			.stat .v {
+				font-size: 20px;
+				font-weight: 700;
+				font-variant-numeric: tabular-nums;
+			}
+			.splits {
+				margin-top: 12px;
+			}
+			.split {
+				display: flex;
+				justify-content: space-between;
+				padding: 5px 8px;
+				border-radius: 6px;
+				background: rgba(255, 255, 255, 0.05);
+				margin-bottom: 4px;
+				font-size: 13px;
+				font-weight: 600;
+			}
+			.split .t {
+				font-variant-numeric: tabular-nums;
+				color: var(--muted);
+			}
+		</style>
+	</head>
+	<body>
+		<div class="title" id="title">Marathon</div>
+		<div class="clock" id="clock">00:00:00</div>
+		<div class="stats">
+			<div class="stat"><div class="k">Goal</div><div class="v" id="goal">—</div></div>
+			<div class="stat"><div class="k">Pace</div><div class="v" id="pace">—</div></div>
+			<div class="stat"><div class="k">Splits</div><div class="v" id="count">0</div></div>
+		</div>
+		<div class="splits" id="splits"></div>
+		<script>
+			const DEFAULTS = {
+				title: "Marathon Tracker",
+				/** Goal duration in seconds. */
+				goalSeconds: 3600 * 6,
+				splits: [],
+			};
+
+			let props = Object.assign({}, DEFAULTS);
+			let startedAt = Date.now();
+			let timer = null;
+
+			function format(total) {
+				const abs = Math.max(0, Math.floor(total));
+				const h = Math.floor(abs / 3600);
+				const m = Math.floor((abs % 3600) / 60);
+				const s = abs % 60;
+				const pad = (n) => String(n).padStart(2, "0");
+				return h > 0 ? h + ":" + pad(m) + ":" + pad(s) : pad(m) + ":" + pad(s);
+			}
+
+			function tick() {
+				const elapsed = (Date.now() - startedAt) / 1000;
+				document.getElementById("clock").textContent = format(elapsed);
+				const goal = Number(props.goalSeconds) || 0;
+				const pace = goal > 0 ? Math.round((elapsed / goal) * 100) : 0;
+				document.getElementById("pace").textContent = pace + "%";
+				document.getElementById("count").textContent = (props.splits || []).length;
+			}
+
+			function render() {
+				const theme = window.HYPE_THEME || {};
+				if (theme.accent) document.documentElement.style.setProperty("--accent", theme.accent);
+				if (theme.text) document.documentElement.style.setProperty("--text", theme.text);
+				if (theme.background) document.documentElement.style.setProperty("--bg", theme.background);
+
+				document.getElementById("title").textContent = props.title || "Marathon Tracker";
+				const goal = Number(props.goalSeconds) || 0;
+				document.getElementById("goal").textContent = goal ? format(goal) : "—";
+				startedAt = Date.now();
+				if (!timer) timer = setInterval(tick, 250);
+				tick();
+
+				const container = document.getElementById("splits");
+				container.innerHTML = "";
+				for (const split of props.splits || []) {
+					const row = document.createElement("div");
+					row.className = "split";
+					const name = document.createElement("span");
+					name.textContent = split.name;
+					const time = document.createElement("span");
+					time.className = "t";
+					time.textContent = format(split.seconds || 0);
+					row.appendChild(name);
+					row.appendChild(time);
+					container.appendChild(row);
+				}
+			}
+
+			window.HYPE_WIDGET = {
+				get props() {
+					return props;
+				},
+				setProps(next) {
+					props = Object.assign({}, props, next);
+					render();
+				},
+			};
+
+			render();
+		</script>
+	</body>
+</html>

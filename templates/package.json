@@ -1,0 +1,13 @@
+{
+	"name": "@hype/templates",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./public/*": "./public/*"
+	},
+	"scripts": {
+		"build": "node -e \"console.log('templates are static html; no build step')\""
+	}
+}
