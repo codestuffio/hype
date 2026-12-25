@@ -28,6 +28,48 @@ overlay:  ┌ MARIO KART RACE ────────────────�
 chat:     "here's the code Codex just wrote 👇"
 ```
 
+## Status
+
+Paused since 2026-11-02 (status written 2026-12-25). HYPE was built for the
+[Codex x TwitchCon Hackathon](https://twitchcon-codex.devpost.com/) between
+2026-10-31 and the 2026-11-02 deadline and submitted on Devpost. Nothing has
+been worked on since, and it is not deployed anywhere.
+
+**This repository does not run as published.** It holds one commit from
+2026-10-31, and that commit is incomplete:
+
+- `server/src/build/` (the `codex exec` wrapper, the prompt, the build service
+  and the output validator with its tests) is missing. The `build/` line in
+  `.gitignore` matched it, so it was never committed. `server/src/main.ts`
+  imports `./build/service.ts`, so `pnpm dev` and `pnpm dev:demo` cannot start
+  from a fresh clone.
+- The work done after 2026-10-31, including the changes to the Twitch chat
+  connection made on submission day, was never pushed. It exists only in the
+  author's local working copy.
+- The `codex:probe` script in `package.json` points to `scripts/codex-probe.ts`,
+  which does not exist.
+- `.hackathon.json` still records the project as planned and not submitted.
+
+The sections below describe the project as it was built and submitted. The
+commands in them were not run for this status note.
+
+### Resuming
+
+1. Change the `build/` line in `.gitignore` so it no longer matches
+   `server/src/build/` (for example anchor it as `/build/`), then commit that
+   directory and the unpushed changes from the local working copy. Scan the
+   changes for secrets before committing.
+2. Update the dependencies, which are pinned at their October 2026 versions,
+   and run `pnpm test`, `pnpm typecheck` and `pnpm check`.
+3. Remove the `codex:probe` script or add the file it points to.
+4. Update `.hackathon.json` with the submission details and the result.
+5. Decide whether HYPE stays a local demo. It was built to run on the
+   streamer's own machine; running it on a public host is new work that needs
+   its own review.
+
+There is no roadmap and no issue tracker for this repository. `IDEA.md` is the
+idea document written before the build.
+
 ---
 
 ## Why this, and not another poll bot
@@ -115,6 +157,9 @@ before it goes live (`server/src/build/validate.ts`):
 
 ## Running it
 
+A fresh clone cannot start the server until `server/src/build/` is published.
+See [Status](#status).
+
 ### Requirements
 
 - Node 22+
@@ -182,12 +227,11 @@ hype/
 ├── server/
 │   └── src/
 │       ├── hype/         # the orchestrator (queue, votes, promotion)
-│       ├── build/        # codex exec wrapper, prompt, validator
+│       ├── build/        # codex exec wrapper, prompt, validator (not in the repository, see Status)
 │       ├── twitch/       # EventSub client + chat API
 │       └── http/         # the HTTP/SSE server
 ├── templates/            # the widget template library
-├── packages/core/        # shared types + chat command parsing
-└── docs/
+└── packages/core/        # shared types + chat command parsing
 ```
 
 ---
